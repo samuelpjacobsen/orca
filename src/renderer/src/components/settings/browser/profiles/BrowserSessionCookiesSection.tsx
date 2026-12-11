@@ -15,6 +15,7 @@ import {
 } from '../../../../../../shared/execution-host/execution-host'
 import { useTranslate } from '@/i18n/use-translate'
 import { translateSearchKeyword } from '../../search/settings-search-keywords'
+import { useIsCookieRefreshActive } from '../../../browser-pane/assemble-chrome/profile-routing/use-browser-cookie-refresh'
 
 type BrowserSessionCookiesSectionProps = {
   defaultProfile: BrowserSessionProfile | undefined
@@ -80,6 +81,10 @@ export function BrowserSessionCookiesSection({
       activeProfileId
     )
   )
+  const activeProfileRefreshing = useIsCookieRefreshActive({
+    profileId: activeProfileId,
+    destinationRoute: importDestinationRoute
+  })
   return (
     <SearchableSetting
       id="browser-session-cookies"
@@ -187,6 +192,7 @@ export function BrowserSessionCookiesSection({
           onSelect={onSelectDefaultProfile}
           sshRoute={sshRoute}
           destinationRoute={importDestinationRoute}
+          clearingCookies={activeProfileId === 'default' && profileCookieClear.busy}
         />
         {nonDefaultProfiles.map((profile) => (
           <BrowserProfileRow
@@ -198,6 +204,7 @@ export function BrowserSessionCookiesSection({
             onSelect={() => onSelectProfile(profile.id)}
             sshRoute={sshRoute}
             destinationRoute={importDestinationRoute}
+            clearingCookies={activeProfileId === profile.id && profileCookieClear.busy}
           />
         ))}
       </div>
@@ -218,7 +225,9 @@ export function BrowserSessionCookiesSection({
           variant="destructive"
           size="xs"
           className="shrink-0"
-          disabled={!profileCookieClear.available || profileCookieClear.busy}
+          disabled={
+            !profileCookieClear.available || profileCookieClear.busy || activeProfileRefreshing
+          }
           onClick={() => void profileCookieClear.onClick()}
         >
           {t('browser.profileCookieClear.action', 'Clear cookies…')}
